@@ -30,11 +30,15 @@ trap 'kill $KEEPER 2>/dev/null' EXIT
 JDK=$(ls -d "$ROOT"/.tools/jdk-25* 2>/dev/null | head -1 || true)
 export JAVA_HOME=${JDK:-${JAVA_HOME:-}}
 export MCSS_PLAYER=1 MCSS_DEV_SHOTS=$OUT/shots
+export ALSOFT_DRIVERS=null  # no sound
+# the CI and headless machines have only a CPU Vulkan device (lavapipe), which the game skips unless told otherwise
+export JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Drenderpearl.vulkan.allowcpudevice=true"
 RUNNER=()
 if [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
 	# a virtual display with GLX (Mesa's software OpenGL), so the game can open its window without a GPU
 	RUNNER=(xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset")
 	export LIBGL_ALWAYS_SOFTWARE=1
+	export SDL_VIDEO_DRIVER=x11  # or SDL may pick up a desktop's Wayland socket instead
 fi
 # its own process group, so a stuck run can be stopped as a whole (by that exact group id)
 setsid "${RUNNER[@]}" timeout 1200 "$ROOT/glue-mod/gradlew" --console=plain -p "$ROOT/glue-mod" runClient \

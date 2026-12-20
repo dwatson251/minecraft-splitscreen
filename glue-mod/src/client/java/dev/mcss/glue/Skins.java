@@ -13,8 +13,9 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -23,7 +24,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 /**
  * Skins a profile can wear: Minecraft's 9 built-in ones ("builtin:steve"), and 64x64 PNGs the player dropped into
  * ~/Documents/Minecraft Skins ("file:name.png", copied to <prism>/mcss-skins by AppRun because the Prism flatpak
- * can't see Documents). Custom skins are loaded once into a DynamicTexture.
+ * can't see Documents). Custom skins are loaded once into a texture.
  */
 public final class Skins {
 	public static final String DEFAULT = "builtin:steve";
@@ -87,7 +88,10 @@ public final class Skins {
 			} else {
 				id = Identifier.fromNamespaceAndPath("mcss", "skins/" + file.toLowerCase(Locale.ROOT)
 						.replaceAll("[^a-z0-9_.-]", "_"));
-				Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "mcss skin " + file, img));
+				try (img) {
+					Minecraft.getInstance().getTextureManager().registerProvider(id,
+							new ExternalTextureProvider(TextureResources.from2dImage(() -> "mcss skin " + file, img)));
+				}
 			}
 		} catch (IOException e) {
 			SplitscreenGlue.LOG.warn("[mcss] can't load skin {}: {}", file, e.toString());
@@ -115,6 +119,6 @@ public final class Skins {
 	}
 
 	private static void part(GuiGraphicsExtractor g, Identifier t, int x, int y, int u, int v, int w, int h, int s) {
-		g.blit(RenderPipelines.GUI_TEXTURED, t, x, y, u, v, w * s, h * s, w, h, 64, 64);
+		g.blit(GuiPipeline.TEXTURED, t, x, y, u, v, w * s, h * s, w, h, 64, 64);
 	}
 }

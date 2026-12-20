@@ -1,17 +1,24 @@
 #!/bin/bash
-# Downloads the third-party mods every splitscreen client runs (Fabric 26.3) from Modrinth into dist/mods/,
+# Downloads the third-party mods every splitscreen client runs (Fabric) from Modrinth into dist/mods/,
 # checking each file's SHA-1, and copies the Controlify jar the glue compiles against into .tools/.
-#   scripts/fetch-mods.sh            latest 26.3 Fabric release of each
-# Override the game version with MC=26.3.
+#   scripts/fetch-mods.sh            latest Fabric release of each for the pinned Minecraft
+# Override the game version with MC=26.4.1. A patch release (26.4.1) with no build of its own takes the 26.4 one:
+# mods that cover the patch say so in their fabric.mod.json, and the smoke test fails if they don't.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-MC=${MC:-26.3}
+MC=${MC:-$(sed -n 's/^minecraft_version=//p' "$ROOT/glue-mod/gradle.properties")}
+BASE=$(echo "$MC" | sed -E 's/^([0-9]+\.[0-9]+)\.[0-9]+$/\1/')
 OUT=$ROOT/dist/mods
 mkdir -p "$OUT" "$ROOT/.tools"
 rm -f "$OUT"/*.jar
 # fabric-api: required by the glue; controlify + yacl: controller input; sodium: frame rate with 4 clients
 for slug in fabric-api controlify yacl sodium; do
-	read -r url sha file < <(curl -fsS "https://api.modrinth.com/v2/project/$slug/version?game_versions=%5B%22$MC%22%5D&loaders=%5B%22fabric%22%5D" |
+	list=[]
+	for v in "$MC" "$BASE"; do
+		list=$(curl -fsS "https://api.modrinth.com/v2/project/$slug/version?game_versions=%5B%22$v%22%5D&loaders=%5B%22fabric%22%5D")
+		[ "$list" = "[]" ] || break
+	done
+	read -r url sha file < <(echo "$list" |
 		python3 -c 'import json,sys
 v=json.load(sys.stdin)
 if not v: sys.exit("no %s build for this version" % sys.argv[1])

@@ -2,7 +2,7 @@
 
 # Minecraft Splitscreen for Steam Deck
 
-2–4 player splitscreen Minecraft Java 26.3 as **one AppImage window**, so Steam's Game Mode (gamescope) shows
+2–4 player splitscreen Minecraft Java 26.4.1 as **one AppImage window**, so Steam's Game Mode (gamescope) shows
 every player at once instead of focusing a single game window. Each player gets their own controller.
 
 How it works: the AppImage starts a nested KWin (already on SteamOS) as one window. Inside it, one Minecraft
@@ -33,7 +33,7 @@ assignment. Controlify handles the controller input itself.
    add it by hand: Steam → Add a Game → Add a Non-Steam Game → Browse → pick the AppImage.
 4. Switch to Game Mode and launch it.
 
-The first launch creates Prism instances `P1`–`P4` (Minecraft 26.3 + Fabric + the mods) and the offline guest
+The first launch creates Prism instances `P1`–`P4` (Minecraft 26.4.1 + Fabric + the mods) and the offline guest
 accounts, and Prism downloads Minecraft and Java 25. Every launch installs any missing mods and refreshes the ones it installed earlier, so a new
 AppImage takes effect by itself (`--setup` only does that step and exits). Mods you add yourself are never removed,
 and if you supply your own copy of a bundled mod (say a different Sodium), yours is kept.

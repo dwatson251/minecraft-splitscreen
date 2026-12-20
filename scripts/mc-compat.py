@@ -4,7 +4,7 @@ we depend on ready for it? Used by .github/workflows/minecraft-watch.yml; works 
 
     scripts/mc-compat.py check [--version V] [--snapshots]   writes build/compat/check.json, prints KEY=VALUE lines
                                                               (target, current, is_new, deps_ready) for GITHUB_OUTPUT
-    scripts/mc-compat.py apply                                pins glue-mod/gradle.properties to check.json's target
+    scripts/mc-compat.py apply                                pins the repo to check.json's target
     scripts/mc-compat.py report [--build R] [--smoke R] [--run-url U]
                                                               writes build/compat/report.md for the issue
 
@@ -21,6 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROPS = ROOT / "glue-mod" / "gradle.properties"
 OUT = ROOT / "build" / "compat"
+FABRIC_JSON = ROOT / "glue-mod" / "src" / "main" / "resources" / "fabric.mod.json"
+SETUP = ROOT / "appimage" / "mcss-setup.sh"
 UA = {"User-Agent": "minecraft-splitscreen-compat (github.com/dwatson251/minecraft-splitscreen)"}
 # what every view loads; all must have a build for the version (see scripts/fetch-mods.sh)
 MODS = {"fabric-api": "Fabric API", "controlify": "Controlify", "yacl": "YetAnotherConfigLib", "sodium": "Sodium"}
@@ -36,6 +38,13 @@ def props():
 
 
 def modrinth(slug, version):
+    """Newest build for the version; a patch release (26.4.1) without one takes its 26.4 build, as fetch-mods.sh
+    does (the smoke test fails if the mod's fabric.mod.json doesn't accept the patch)."""
+    base = re.sub(r"^(\d+\.\d+)\.\d+$", r"\1", version)
+    return exact(slug, version) or (exact(slug, base) if base != version else None)
+
+
+def exact(slug, version):
     q = f"game_versions=%5B%22{version}%22%5D&loaders=%5B%22fabric%22%5D"
     versions = get(f"https://api.modrinth.com/v2/project/{slug}/version?{q}")
     return versions[0]["version_number"] if versions else None
@@ -78,6 +87,11 @@ def apply(_):
         if value:
             text = re.sub(rf"^{key}=.*$", f"{key}={value}", text, flags=re.M)
     PROPS.write_text(text)
+    # the other places that name the version: what the mod accepts, and what the instances are created with
+    minor = ".".join(c["target"].split("-")[0].split(".")[:2])
+    for path, pattern, repl in ((FABRIC_JSON, r'("minecraft": )"[^"]*"', rf'\g<1>"~{minor}"'),
+                                (SETUP, r"^MC=.*$", f"MC={c['target']}")):
+        path.write_text(re.sub(pattern, repl, path.read_text(), count=1, flags=re.M))
     print("\n".join(f"{k}={v}" for k, v in pins.items()))
 
 

@@ -15,17 +15,13 @@
 		{
 			"config": "splitscreen-glue.mixins.json",
 			"environment": "client"
-		},
-		{
-			"config": "controlify-compat.sodium.mixins.json",
-			"environment": "client"
 		}
 	],
 	"depends": {
 		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.3",
+		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*",
-		"controlify": "*"
+		"controlify": ">=4.1.0"
 	}
 }

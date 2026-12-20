@@ -1,7 +1,7 @@
 package dev.mcss.glue;
 
-import dev.isxander.controlify.Controlify;
-import dev.isxander.controlify.controller.ControllerEntity;
+import dev.isxander.controlify.impl.Controlify;
+import dev.isxander.controlify.impl.controller.ControllerImpl;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -26,10 +26,10 @@ final class GuestPad {
 	private static final int LEAD = 2, LOSE = -3, CAP = 6;
 
 	private static final PadEdges EDGES = new PadEdges();
-	private static final Map<ControllerEntity, Deque<PadEdges.Edge>> LOCAL = new IdentityHashMap<>();
-	private static final Map<ControllerEntity, Integer> SCORE = new IdentityHashMap<>();
+	private static final Map<ControllerImpl, Deque<PadEdges.Edge>> LOCAL = new IdentityHashMap<>();
+	private static final Map<ControllerImpl, Integer> SCORE = new IdentityHashMap<>();
 	private static final List<Remote> PENDING = new ArrayList<>();
-	private static ControllerEntity mine;
+	private static ControllerImpl mine;
 	private static long lastEventsFile, lastRemote = System.currentTimeMillis();
 	private static int ticks;
 	private static boolean asked;
@@ -57,7 +57,7 @@ final class GuestPad {
 			Remote r = it.next();
 			if (now - r.time() < SETTLE_MS) continue;
 			it.remove();
-			for (ControllerEntity pad : EDGES.pads()) {
+			for (ControllerImpl pad : EDGES.pads()) {
 				boolean hit = LOCAL.getOrDefault(pad, new ArrayDeque<>()).stream().anyMatch(e -> e.button().equals(r.button())
 						&& e.down() == r.down() && Math.abs(e.time() - r.time()) <= MATCH_MS);
 				SCORE.merge(pad, hit ? 1 : -1, (a, b) -> Math.max(-CAP, Math.min(CAP, a + b)));
@@ -80,9 +80,9 @@ final class GuestPad {
 	}
 
 	private static void pick() {
-		ControllerEntity best = null;
+		ControllerImpl best = null;
 		int bestScore = Integer.MIN_VALUE, second = Integer.MIN_VALUE;
-		for (Map.Entry<ControllerEntity, Integer> e : SCORE.entrySet()) {
+		for (Map.Entry<ControllerImpl, Integer> e : SCORE.entrySet()) {
 			if (e.getValue() > bestScore) {
 				second = bestScore;
 				bestScore = e.getValue();

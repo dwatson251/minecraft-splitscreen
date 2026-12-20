@@ -1,7 +1,6 @@
 package dev.mcss.glue;
 
-import dev.isxander.controlify.screenop.ComponentProcessorProvider;
-import dev.isxander.controlify.screenop.ScreenProcessorProvider;
+import dev.isxander.controlify.impl.screenop.ScreenContextImpl;
 import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
@@ -14,7 +13,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 
 /**
  * Development only: with MCSS_DEV_SODIUM set, Player 1 opens Sodium's video settings and drives it the way
- * Controlify's D-pad does (focus navigation down, then a slider step), logging ("[mcss] devsodium") the focused
+ * Controlify's D-pad does (focus navigation down, then looks up the focused widget's behaviour), logging ("[mcss] devsodium") the focused
  * option, its value and the list's scroll. Sodium is reached by reflection: the glue doesn't compile against it.
  */
 final class DevSodium {
@@ -32,8 +31,7 @@ final class DevSodium {
 				Class<?> c = Class.forName("net.caffeinemc.mods.sodium.client.gui.VideoSettingsScreen");
 				mc.gui.setScreen((Screen) c.getMethod("createScreen", Screen.class).invoke(null, new TitleScreen()));
 			} else if (step == 1) {
-				SplitscreenGlue.LOG.info("[mcss] devsodium screen {}, Controlify processor {}", s.getClass().getSimpleName(),
-						((ScreenProcessorProvider) s).screenProcessor().getClass().getSimpleName());
+				SplitscreenGlue.LOG.info("[mcss] devsodium screen {}", s.getClass().getSimpleName());
 				log(s, "opened");
 				if (s.getFocused() instanceof ContainerEventHandler list) {
 					int i = 0;
@@ -44,7 +42,7 @@ final class DevSodium {
 					}
 				}
 			} else if (step <= 21) {
-				// Controlify's D-pad: ScreenProcessor.handleComponentNavigation -> nextFocusPath(ArrowNavigation) -> changeFocus,
+				// Controlify's D-pad: nextFocusPath(ArrowNavigation) -> changeFocus,
 				// reported as arrow-key input (Sodium's widgets only take focus after keyboard-style input)
 				mc.setLastInputType(net.minecraft.client.InputType.KEYBOARD_ARROW);
 				ComponentPath path = s.nextFocusPath(new FocusNavigationEvent.ArrowNavigation(ScreenDirection.DOWN));
@@ -57,14 +55,8 @@ final class DevSodium {
 				}
 				log(s, "down " + (step - 1));
 			} else if (step == 22) {
-				GuiEventListener leaf = leaf(s);
-				Object p = ComponentProcessorProvider.provide(leaf);
-				SplitscreenGlue.LOG.info("[mcss] devsodium focused processor {}", p.getClass().getSimpleName());
-				Method inc = findMethod(p.getClass(), "incrementSlider", boolean.class);
-				if (inc != null) {
-					inc.invoke(p, true);
-					log(s, "slider +1");
-				}
+				var behaviour = ScreenContextImpl.get(s).elementBehaviour(leaf(s));
+				SplitscreenGlue.LOG.info("[mcss] devsodium focused behaviour {}", behaviour.getClass().getSimpleName());
 			} else {
 				SplitscreenGlue.LOG.info("[mcss] devsodium done");
 				mc.stop();

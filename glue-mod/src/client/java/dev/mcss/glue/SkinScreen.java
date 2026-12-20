@@ -49,8 +49,8 @@ abstract class SkinScreen extends DebouncedScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(g, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		super.extractRenderState(g);
 		Skins.drawBody(g, skin(), slim, previewX, previewY, previewScale);
 		String label = Skins.label(skin());
 		int cx = previewX + 8 * previewScale;

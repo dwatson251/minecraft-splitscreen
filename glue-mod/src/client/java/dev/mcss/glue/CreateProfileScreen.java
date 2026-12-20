@@ -67,8 +67,8 @@ public class CreateProfileScreen extends SkinScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(g, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		super.extractRenderState(g);
 		g.text(font, title.getString(), (width - font.width(title)) / 2, Math.max(4, (height - 170) / 2), 0xFFFFFFFF);
 		if (!problem.isEmpty() && create != null) {
 			g.text(font, problem, create.getX(), create.getY() + 24, 0xFFFF8080);

@@ -274,3 +274,15 @@
   dialog waits until it's closed. Asked once (steam-offered in the state dir); `--add-to-steam` asks again.
   Artwork: Flux dev backgrounds from ComfyUI (assets/art), titles drawn by scripts/make-art.py. scripts/test-steam.sh
   runs against a fake Steam folder; NOT yet checked against a real Steam / Deck.
+- Minecraft 26.4 / 26.4.1 (v0.9.0, issues #1, #3, #4):
+  - Loom 1.20 (needs Gradle 9.9) replaces 1.18, which failed with NumberFormatException "3-mojang".
+  - Controlify and YACL have no 26.4.1 build; their 26.4 jars accept it, so fetch-mods.sh and mc-compat.py fall back
+    from X.Y.Z to X.Y.
+  - Controlify 4 moved to api/ and impl/: pad buttons now come from each controller's input pipeline signals;
+    auto-switch and the setup wizard are redirected in ControllerCoordinator. It now loads Sodium support and sends
+    correct keycodes itself, so our extra mixin config and KeyboardKeyCodeMixin are gone.
+  - Headless testing: the game skips CPU Vulkan devices unless -Drenderpearl.vulkan.allowcpudevice=true, and
+    Xvfb has no GLX visual it accepts; SDL_VIDEO_DRIVER=x11 keeps SDL off a desktop's Wayland socket.
+  - Controlify loads its own SDL: virtual test pads must be attached through its binding, not LWJGL's.
+  - Tested headless (llvmpipe): smoke test on 26.4 and 26.4.1, two virtual pads joining, on-screen keyboard,
+    Sodium settings navigation, a guest joining the host's world, a custom skin. NOT tested on a Deck.

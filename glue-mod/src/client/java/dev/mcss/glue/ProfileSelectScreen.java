@@ -133,20 +133,20 @@ public class ProfileSelectScreen extends DebouncedScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
 		// slide so the focused card sits in the middle; cards past the edges simply run off the screen
 		Card f = focusedCard();
 		if (f != null) lastCard = f;
 		if (f != null) {
 			float target = cards.indexOf(f) * (CARD_W + GAP);
-			scroll += (target - scroll) * Math.min(1f, 0.25f * Math.max(1f, partialTick + 1f));
+			scroll += (target - scroll) * Math.min(1f, 0.25f * Math.max(1f, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true) + 1f));
 			if (Math.abs(target - scroll) < 0.5f) scroll = target;
 		}
 		for (int i = 0; i < cards.size(); i++) {
 			cards.get(i).setX(Math.round(width / 2f - CARD_W / 2f + i * (CARD_W + GAP) - scroll));
 		}
 		edit.active = lastCard != null && isProfile(lastCard.profile);
-		super.extractRenderState(g, mouseX, mouseY, partialTick);
+		super.extractRenderState(g);
 
 		int top = cards.isEmpty() ? 20 : cards.get(0).getY() - 26;
 		String head = Splitscreen.HOST ? "Player 1: choose your profile" : "Player " + Splitscreen.shown + ": choose your profile";
@@ -186,9 +186,9 @@ public class ProfileSelectScreen extends DebouncedScreen {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		protected void extractContents(GuiGraphicsExtractor g) {
 			boolean busy = isProfile(profile) || profile == Profiles.ACCOUNT ? Profiles.inUseElsewhere(profile) : false;
-			boolean focused = isHoveredOrFocused();
+			boolean focused = isHighlighted();
 			int x = getX(), y = getY();
 			g.fill(x, y, x + width, y + height, focused ? 0xC0505A70 : 0x90202530);
 			if (focused) {

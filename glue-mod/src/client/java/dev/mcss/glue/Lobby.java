@@ -1,7 +1,7 @@
 package dev.mcss.glue;
 
-import dev.isxander.controlify.Controlify;
-import dev.isxander.controlify.controller.ControllerEntity;
+import dev.isxander.controlify.impl.Controlify;
+import dev.isxander.controlify.impl.controller.ControllerImpl;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -26,10 +26,10 @@ import net.minecraft.network.chat.Component;
 final class Lobby {
 	static final class Slot {
 		final long gen;
-		ControllerEntity pad;
+		ControllerImpl pad;
 		String padName;
 
-		Slot(long gen, ControllerEntity pad) {
+		Slot(long gen, ControllerImpl pad) {
 			this.gen = gen;
 			this.pad = pad;
 			this.padName = pad.name();
@@ -88,14 +88,14 @@ final class Lobby {
 		applyHostPad();
 	}
 
-	private static Integer ownerOf(ControllerEntity pad) {
+	private static Integer ownerOf(ControllerImpl pad) {
 		for (Map.Entry<Integer, Slot> e : SLOTS.entrySet()) {
 			if (e.getValue().pad == pad) return e.getKey();
 		}
 		return null;
 	}
 
-	private static Integer join(ControllerEntity pad) {
+	private static Integer join(ControllerImpl pad) {
 		for (Map.Entry<Integer, Slot> e : SLOTS.entrySet()) {
 			if (e.getValue().pad == null) {
 				e.getValue().pad = pad;
@@ -174,7 +174,7 @@ final class Lobby {
 	private static void applyHostPad() {
 		Controlify c = Controlify.instance();
 		Slot p1 = SLOTS.get(1);
-		ControllerEntity want = p1 == null ? null : p1.pad;
+		ControllerImpl want = p1 == null ? null : p1.pad;
 		if (c.getCurrentController().orElse(null) != want) c.setCurrentController(want, false);
 	}
 

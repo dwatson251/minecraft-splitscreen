@@ -75,10 +75,10 @@ final class DevShots {
 			}
 			case 8 -> {
 				for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(mc.gui.screen())) {
-					if (w.visible && w.active && w.getMessage().getString().equals("Quit Game")) {
+					if (w.isVisible() && w.active && w.getMessage().getString().equals("Quit Game")) {
 						SplitscreenGlue.LOG.info("[mcss] dev: pressing {}", w.getClass().getSimpleName());
 						((net.minecraft.client.gui.components.AbstractButton) w).onPress(
-								new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+								new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0, false));
 						break;
 					}
 				}

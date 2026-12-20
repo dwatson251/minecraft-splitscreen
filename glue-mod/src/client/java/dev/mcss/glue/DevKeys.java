@@ -1,9 +1,9 @@
 package dev.mcss.glue;
 
-import dev.isxander.controlify.screenop.ComponentProcessorProvider;
-import dev.isxander.controlify.screenop.keyboard.ComponentKeyboardBehaviour;
-import dev.isxander.controlify.screenop.keyboard.InputTarget;
-import dev.isxander.controlify.screenop.keyboard.KeyboardOverlayScreen;
+import dev.isxander.controlify.api.gui.keyboard.InputTarget;
+import dev.isxander.controlify.api.screenop.ElementKeyboardBehaviour;
+import dev.isxander.controlify.impl.gui.keyboard.KeyboardOverlayScreen;
+import dev.isxander.controlify.impl.screenop.ScreenContextImpl;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
@@ -93,12 +93,13 @@ final class DevKeys {
 
 	/**
 	 * Opens Controlify's on-screen keyboard on a screen's text box, as pressing A on it does
-	 * (ScreenProcessor.tryOpenKeyboard); returns what it types into, or null. DevShots uses it too.
+	 * (ScreenContextImpl.tryOpenKeyboard); returns what it types into, or null. DevShots uses it too.
 	 */
 	static InputTarget openKeyboard(Minecraft mc, Screen screen, EditBox box) {
 		screen.setFocused(box);
-		var behaviour = ComponentProcessorProvider.provide(box).getKeyboardBehaviour(null, null);
-		if (!(behaviour instanceof ComponentKeyboardBehaviour.Handled h)) {
+		var context = ScreenContextImpl.get(screen);
+		var behaviour = context.elementBehaviour(box).keyboardBehaviour(context).orElse(null);
+		if (!(behaviour instanceof ElementKeyboardBehaviour.Handled h)) {
 			SplitscreenGlue.LOG.info("[mcss] devkeys {}: keyboard behaviour {}", screen.getClass().getSimpleName(), behaviour);
 			return null;
 		}

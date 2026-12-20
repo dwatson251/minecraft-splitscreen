@@ -139,7 +139,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add glue-mod/gradle.properties
+          git add glue-mod/gradle.properties glue-mod/src/main/resources/fabric.mod.json appimage/mcss-setup.sh
           git commit -m "Support Minecraft $TARGET (pins from the minecraft-watch check)"
           git push origin "$branch"
           gh pr create --title "Support Minecraft $TARGET" --body-file build/compat/report.md --label minecraft-update

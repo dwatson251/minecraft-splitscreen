@@ -12,12 +12,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Controlify's on-screen keyboard is a screen of its own over the one with the text box. Minecraft 26.3 clears the
+ * Controlify's on-screen keyboard is a screen of its own over the one with the text box. Minecraft 26.3+ clears the
  * old screen's focus when switching screens, so the text box lost focus as the keyboard opened and ignored every
  * key typed on it. This remembers what had focus and gives it back once the keyboard screen is up.
  */
 @Pseudo
-@Mixin(targets = "dev.isxander.controlify.screenop.keyboard.KeyboardOverlayScreen", remap = false)
+@Mixin(targets = "dev.isxander.controlify.impl.gui.keyboard.KeyboardOverlayScreen", remap = false)
 public class KeyboardOverlayFocusMixin {
 	@Shadow
 	@Final

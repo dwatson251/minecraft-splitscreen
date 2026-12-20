@@ -1,5 +1,5 @@
 #!/bin/bash
-# First-run setup (and re-run after an update): creates Prism Launcher instances P1..P4 for Minecraft 26.3 + Fabric,
+# First-run setup (and re-run after an update): creates Prism Launcher instances P1..P4 for Minecraft 26.4.1 + Fabric,
 # installs the mods, and adds offline accounts Player2..Player4. Prism must not be running (accounts.json is
 # rewritten). P1 plays with the Microsoft account already signed in to Prism.
 #   mcss-setup.sh <mods dir>
@@ -9,7 +9,7 @@ set -euo pipefail
 MODS=${1:?usage: mcss-setup.sh <mods dir>}
 PRISM=${MCSS_PRISM_DIR:-$HOME/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher}
 HEAP=${MCSS_HEAP_MB:-2048}
-MC=26.3
+MC=26.4.1
 LOADER=0.20.1
 PORT=25599
 

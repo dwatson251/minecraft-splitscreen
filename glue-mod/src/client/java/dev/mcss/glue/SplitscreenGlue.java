@@ -109,7 +109,7 @@ public class SplitscreenGlue implements ClientModInitializer {
 			if (!(widgets.get(i) instanceof Button b) || !b.getMessage().getString().equals(quit)) continue;
 			Button ask = Button.builder(b.getMessage(), x -> mc.gui.setScreen(new QuitScreen(screen)))
 					.bounds(b.getX(), b.getY(), b.getWidth(), b.getHeight()).build();
-			b.visible = false;
+			b.setVisible(false);
 			b.active = false;
 			widgets.add(ask);
 			LOG.info("[mcss] Quit Game now asks first");
@@ -206,7 +206,7 @@ public class SplitscreenGlue implements ClientModInitializer {
 				ServerFollow.connectingToLan();
 				LOG.info("[mcss] joining 127.0.0.1:{}", Splitscreen.PORT);
 				ServerData data = new ServerData("Splitscreen", "127.0.0.1:" + Splitscreen.PORT, ServerData.Type.LAN);
-				ConnectScreen.startConnecting(mc.gui.screen(), mc, new ServerAddress("127.0.0.1", Splitscreen.PORT), data,
+				ConnectScreen.startConnecting(mc.gui.screen(), mc, ServerAddress.parseString("127.0.0.1:" + Splitscreen.PORT), data,
 						false, null);
 			});
 		}, "mcss-join");
