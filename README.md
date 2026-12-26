@@ -65,7 +65,7 @@ database.
 | | Controller | Status |
 | --- | --- | --- |
 | <img src="docs/icons/steam-deck.svg" width="64" alt="Steam Deck"> | **Steam Deck** (built-in controls) | Tested |
-| <img src="docs/icons/playstation.svg" width="64" alt="PlayStation"> | **PlayStation**: DualSense (PS5), DualShock 4 | DualSense tested; DualShock 4 expected |
+| <img src="docs/icons/playstation.svg" width="64" alt="PlayStation"> | **PlayStation**: DualSense (PS5), DualShock 4 | DualSense tested; DualShock 4 tested |
 | <img src="docs/icons/xbox.svg" width="64" alt="Xbox"> | **Xbox**: 360, One, Series, and the third-party pads that copy them | Expected, not tested |
 | <img src="docs/icons/switch.svg" width="64" alt="Switch"> | **Nintendo Switch**: Pro Controller and compatibles | Expected, not tested |
 | <img src="docs/icons/generic.svg" width="64" alt="Other gamepads"> | **Other gamepads**: 8BitDo, Logitech F310/F710, GameSir, Stadia, Amazon Luna, Steam Controller and more | In SDL's database, not tested |
